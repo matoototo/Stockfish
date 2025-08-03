@@ -995,6 +995,14 @@ moves_loop:  // When in check, search starts here
 
         ss->moveCount = ++moveCount;
 
+        if (!rootNode && !PvNode && !ss->inCheck && pos.non_pawn_material(us))
+        {
+            const int movecountThreshold = (3 + depth * depth) / (2 - improving);
+
+            if (moveCount >= movecountThreshold)
+                mp.skip_quiet_moves();
+        }
+
         if (rootNode && is_mainthread() && nodes > 10000000)
         {
             main_manager()->updates.onIter(
